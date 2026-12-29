@@ -910,14 +910,14 @@ private struct UpdateSettings: View {
                         }
                     }
                 }
-                Card(title: "Studio source code") {
+                Card(title: "Editroom promax") {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Find the Studio source, build instructions and changes on GitHub.")
+                        Text("Find the source code, build instructions and latest changes on GitHub.")
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.textDim)
                             .fixedSize(horizontal: false, vertical: true)
-                        PillButton(title: "View Editroom Studio on GitHub", prominent: false) {
-                            NSWorkspace.shared.open(URL(string: "https://github.com/astroneerc/EditroomStudio")!)
+                        PillButton(title: "View Editroom promax on GitHub", prominent: false) {
+                            NSWorkspace.shared.open(URL(string: "https://github.com/astroneerc/Editroom-promax")!)
                         }
                     }
                 }
