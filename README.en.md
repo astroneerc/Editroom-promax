@@ -2,11 +2,23 @@
 
 # Editroom promax
 
-**An open-source multitrack video editor for Apple silicon Macs.** Built on [Editroom 1.3.12](https://github.com/robbietilton/Editroom/tree/v1.3.12), this edition reimplements familiar editing workflows from Jianying (剪映).
+**An open-source multitrack video editor for Apple silicon Macs, with a Windows preview in development.** Built on [Editroom 1.3.12](https://github.com/robbietilton/Editroom/tree/v1.3.12), this edition reimplements familiar editing workflows from Jianying (剪映).
 
 [简体中文](README.md) · [Download source ZIP](https://github.com/astroneerc/Editroom-promax/archive/refs/heads/main.zip) · [Build and run](#build-and-run) · [Report an issue](https://github.com/astroneerc/Editroom-promax/issues)
 
 > **Special thanks to Editroom creator [Robbie Tilton](https://github.com/robbietilton) and [everyone who contributed to the original project](https://github.com/robbietilton/Editroom/graphs/contributors).** By open-sourcing Editroom, you made its timeline, playback engine and export tools available for others to build on.
+
+## Release status
+
+**The download currently contains the Mac 1.3.12.7 source.** The two upcoming builds described below have not been uploaded yet. Downloadable builds will appear under [Releases](https://github.com/astroneerc/Editroom-promax/releases).
+
+| Upcoming version | What's changing |
+| --- | --- |
+| Mac 1.3.12.8 · build 108 | Stack picture effects from **片段 → 创作素材**. Adjust order, timing and intensity. Edit styled text and restore the original style by removing the lettering preset. |
+| Windows 0.1.0 preview | x64 and ARM64 launchers and an offline HTML editor. Import and trim media, style a subtitle track, save a project, relink files and export MP4 or WebM. |
+| Shared presets | 98 picture effects, 80 lettering styles, 54 stickers, 48 filters, 68 clip animations and 18 audio EQ presets. Twelve new atmospheric dissolves bring the transition library from 502 to 514 across 21 groups. |
+
+The Windows launchers need WebView2. Video export with sound has been tested in Chromium on macOS. The executables still await native Windows testing. Save manually, retain your media and use copies when moving between platforms. Fonts and rendering can differ. Transcription, advanced retiming, masks, HDR, plugins and AI integration remain Mac features.
 
 ## About this edition
 
@@ -18,7 +30,7 @@ Suppose you want to cut a two-second pause from an interview. The subtitles and 
 
 This repository includes the Swift source, Xcode project, build scripts and test fixture for **1.3.12.7 (build 107)**. There is no DMG installer yet. Manual editing and export work without an AI account. The interface includes Chinese and English labels.
 
-## Editing tools
+## Editing tools in the current Mac version
 
 | Task | How it works |
 | --- | --- |
