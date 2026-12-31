@@ -1,0 +1,3 @@
+e731d76993355b0ba265259e8dad33f65a1fcef071074db63175e79dbf7e568a  Editroom-Studio-macOS-1.3.12.9-arm64.zip
+0ff72bc0b14da1c216f693411ba8129a24b54f3f88606dad21cc367e39da7948  Editroom-Studio-Windows-0.1.0.zip
+981958535800894c001c33fdb019f665ec88f5399bf7c7bd45a948f2900eaccf  Editroom-Studio-Windows-0.1.0-Source.zip
