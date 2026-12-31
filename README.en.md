@@ -14,7 +14,7 @@
 
 | Upcoming version | What's changing |
 | --- | --- |
-| Mac 1.3.12.8 · build 108 | Stack picture effects from **片段 → 创作素材**. Adjust order, timing and intensity. Edit styled text and restore the original style by removing the lettering preset. |
+| Mac 1.3.12.9 · build 109 | Click a filter or sticker to see it in the main viewer. Click a transition to loop the cut between adjacent shots. Adjust strength or duration, then choose Apply or Add to commit. Press Esc, click the viewer or move the playhead to cancel. |
 | Windows 0.1.0 preview | x64 and ARM64 launchers and an offline HTML editor. Import and trim media, style a subtitle track, save a project, relink files and export MP4 or WebM. |
 | Shared presets | 98 picture effects, 80 lettering styles, 54 stickers, 48 filters, 68 clip animations and 18 audio EQ presets. Twelve new atmospheric dissolves bring the transition library from 502 to 514 across 21 groups. |
 
