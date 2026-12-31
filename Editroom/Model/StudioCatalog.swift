@@ -5,6 +5,18 @@
 extension TransitionKind {
     static let catalogue = """
 dissolve|基础|叠化|0.5|Base
+season0|氛围叠化|初雪溶解|0.9|Atmosphere
+season1|氛围叠化|樱花交叠|0.9|Atmosphere
+season2|氛围叠化|暖光换景|0.9|Atmosphere
+season3|氛围叠化|金粉显影|0.9|Atmosphere
+season4|氛围叠化|棱镜交错|0.9|Atmosphere
+season5|氛围叠化|信号跳切|0.9|Atmosphere
+season6|氛围叠化|波纹穿越|0.9|Atmosphere
+season7|氛围叠化|颗粒交叠|0.9|Atmosphere
+season8|氛围叠化|气泡浮现|0.9|Atmosphere
+season9|氛围叠化|彩带揭幕|0.9|Atmosphere
+season10|氛围叠化|桃心交叠|0.9|Atmosphere
+season11|氛围叠化|星雨切换|0.9|Atmosphere
 dipToBlack|基础|过黑|0.5|Base
 wipe|基础|左至右擦除|0.5|Base
 dipToWhite|基础|过白|0.5|Base

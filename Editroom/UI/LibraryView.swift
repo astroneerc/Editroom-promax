@@ -6,7 +6,7 @@ struct LibraryView: View {
     @ObservedObject var media: MediaStore
     @State private var dropTargeted = false
     @State private var search = ""
-    private enum StudioTab { case media, transitions, animations }
+    private enum StudioTab: Equatable { case media, transitions, animations, presets(StudioBin) }
     @State private var tab: StudioTab = CommandLine.arguments.contains("--show-transitions")
         ? .transitions : (CommandLine.arguments.contains("--show-animations") ? .animations : .media)
     /// Thumbnails (the default) or a list, from Settings > General.
@@ -68,20 +68,31 @@ struct LibraryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                studioTab("素材", image: "rectangle.stack", selected: tab == .media) { tab = .media }
-                studioTab("转场", image: "rectangle.2.swap", selected: tab == .transitions) { tab = .transitions }
-                studioTab("动画", image: "play.rectangle", selected: tab == .animations) { tab = .animations }
-            }
-            .frame(height: 35)
-            .overlay(alignment: .bottom) { Rectangle().fill(Theme.stroke).frame(height: 1) }
+            VStack(spacing:0) {
+                HStack(spacing:0) {
+                    studioTab("素材", image:"rectangle.stack", selected:tab == .media) { tab = .media }
+                    presetTab(.effects)
+                    presetTab(.ink)
+                    presetTab(.stickers)
+                }.frame(height:30)
+                HStack(spacing:0) {
+                    presetTab(.looks)
+                    studioTab("转场", image:"rectangle.2.swap", selected:tab == .transitions) { tab = .transitions }
+                    studioTab("动画", image:"play.rectangle", selected:tab == .animations) { tab = .animations }
+                    presetTab(.eq)
+                }.frame(height:30)
+            }.overlay(alignment:.bottom) { Rectangle().fill(Theme.stroke).frame(height:1) }
             switch tab {
+            case .presets(let bin): StudioPresetPanel(model:model,bin:bin).id(bin)
             case .media: mediaLibrary
             case .transitions: StudioTransitionPanel(model: model)
             case .animations: StudioAnimationPanel(model: model)
             }
         }
         .background(Theme.panel)
+        .onReceive(NotificationCenter.default.publisher(for: .init("StudioShowPresets"))) { note in
+            if let bin=note.object as? StudioBin { tab = .presets(bin) }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .init("StudioShowTransitions"))) { _ in
             tab = .transitions
         }
@@ -92,15 +103,20 @@ struct LibraryView: View {
             if reveal != nil { tab = .media }
         }
         .onChange(of: tab) { _, active in
+            model.studioViewer.clear()
             if active != .media { model.sourcePreview.clear() }
         }
     }
 
+    private func presetTab(_ bin:StudioBin) -> some View {
+        studioTab(bin.rawValue,image:bin.symbol,selected:tab == .presets(bin)) { tab = .presets(bin) }
+    }
+
     private func studioTab(_ title: String, image: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                Image(systemName: image).font(.system(size: 12, weight: .medium))
-                Text(title).font(.system(size: 12, weight: .semibold))
+            HStack(spacing: 3) {
+                if panelWidth >= 230 { Image(systemName: image).font(.system(size: 10, weight: .medium)) }
+                Text(title).font(.system(size: 11.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
             }
             .foregroundStyle(selected ? Theme.text : Theme.textDim)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

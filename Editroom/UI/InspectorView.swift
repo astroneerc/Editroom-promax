@@ -363,6 +363,9 @@ struct InspectorView: View {
             }
         }
 
+        if visual.count==1, let clip=visual.first, clip.studioPasses?.isEmpty == false {
+            StudioStackPanel(model:model,clip:clip)
+        }
         if sourced.first != nil || audio.first != nil {
             let ramped = sourced.first?.isRamped ?? false
             // Like the other sections: Reset puts the whole section back (speed, ramp and volume).

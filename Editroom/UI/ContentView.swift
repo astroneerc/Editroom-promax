@@ -48,7 +48,7 @@ struct ContentView: View {
                     .allowsHitTesting(!locked)
             }
             // A Media item being scrubbed when Magic starts lets the viewer go back.
-            .onChange(of: locked) { _, now in if now { model.sourcePreview.clear() } }
+            .onChange(of: locked) { _, now in if now { model.studioViewer.clear(); model.sourcePreview.clear() } }
             // A hairline under the title bar.
             .overlay(alignment: .top) { Hairline(solid: true) }
             }
@@ -294,6 +294,7 @@ enum KeyCommands {
         }
 
         if e.keyCode == 53, e.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty {
+            if model.studioViewer.source != nil { model.studioViewer.clear(); return true }
             if model.viewerOnly { model.toggleViewerFullScreen(); return true }
             model.studioSeamID = nil
             model.selection = []

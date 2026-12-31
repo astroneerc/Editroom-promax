@@ -1,0 +1,18 @@
+Editroom Studio  |  Windows preview 0.1.0
+
+This local port is based on Editroom by Robbie Tilton and Wonder Assembly LLC.
+https://github.com/robbietilton/Editroom
+Editroom Studio preset descriptions and the Windows renderers are independent local implementations.
+The upstream transition catalogue attribution and license are included.
+The Windows builds use the components listed below.
+
+Mediabunny 1.66.8, MPL-2.0. Unmodified source for the bundled version is available from the npm archive linked below.
+https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz
+Phosphor Icons / core 2.1.1, MIT.
+Go 1.27.5, standard library and runtime.
+github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808, MIT.
+Microsoft WebView2Loader, SDK license included.
+github.com/jchv/go-winloader v0.0.0-20250406163304-c1995be93bd1, ISC.
+golang.org/x/sys v0.0.0-20210218145245-beda7e5e158e.
+
+The WebView2 Runtime is installed separately. No Jianying online resources, font packages, or proprietary effects are distributed.

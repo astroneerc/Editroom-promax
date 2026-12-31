@@ -5,7 +5,8 @@ import CoreImage
 struct StudioAnimationPanel: View {
     typealias Kind = StudioClipAnimation.Kind
     @ObservedObject var model: EditorModel
-    @State private var incoming = true
+    @State private var sideIndex=0
+    private var incoming: Bool { sideIndex==0 }
     @State private var pick = Kind.fade
     @State private var hover: Kind?
     @State private var frames = 15
@@ -32,12 +33,15 @@ struct StudioAnimationPanel: View {
     var body: some View {
         GeometryReader { g in
             VStack(spacing: 0) {
+                Picker("动画位置", selection: $sideIndex) {
+                    Text("入场").tag(0)
+                    Text("出场").tag(1)
+                    Text("循环").tag(2)
+                }.labelsHidden().pickerStyle(.segmented).controlSize(.small).padding(.horizontal,10).padding(.top,7)
+                if sideIndex==2 {
+                    StudioPresetPanel(model:model,bin:.loop)
+                } else {
                 VStack(alignment: .leading, spacing: 7) {
-                    Picker("动画位置", selection: $incoming) {
-                        Text("入场").tag(true)
-                        Text("出场").tag(false)
-                    }
-                    .labelsHidden().pickerStyle(.segmented).controlSize(.small)
                     if let c = target {
                         HStack(spacing: 4) {
                             Image(systemName: "rectangle")
@@ -62,10 +66,16 @@ struct StudioAnimationPanel: View {
                 gallery
                 Divider()
                 controls
+                }
             }
         }
         .onChange(of: target?.id, initial: true) { _, _ in restoreChoice() }
-        .onChange(of: incoming) { _, _ in restoreChoice() }
+        .onChange(of: sideIndex) { _, _ in model.studioViewer.clear(); restoreChoice() }
+        .onChange(of: seconds) { _, seconds in
+            if model.studioViewer.source == .animation {
+                model.previewAnimation(pick, incoming: incoming, clip: target, seconds: seconds)
+            }
+        }
         .onChange(of: existing) { _, _ in restoreChoice() }
     }
 
@@ -74,7 +84,10 @@ struct StudioAnimationPanel: View {
         return ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 76, maximum: 144), spacing: 8)], spacing: 8) {
                 ForEach(Kind.allCases, id: \.self) { kind in
-                    Button { pick = kind } label: {
+                    Button {
+                        pick = kind
+                        model.previewAnimation(kind, incoming: incoming, clip: target, seconds: seconds)
+                    } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             StudioAnimationTile(kind: kind, incoming: incoming, poster: poster,
                                                 play: hover == kind, duration: seconds)
@@ -95,7 +108,7 @@ struct StudioAnimationPanel: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(kind == pick ? .isSelected : [])
-                    .help("悬停预览，选择后点击应用。只改变当前片段的" + side + "。")
+                    .help("单击在主画面预览，确认后点击应用。只改变当前片段的" + side + "。")
                     .onHover { active in
                         if active { hover = kind } else if hover == kind { hover = nil }
                     }
@@ -160,6 +173,7 @@ struct StudioAnimationPanel: View {
     }
 
     private func setAnimation(_ effect: StudioClipAnimation?) {
+        model.studioViewer.clear()
         guard let c = target, effect == nil || available > 0 else { return }
         model.mutate { p in
             guard let i = p.index(of: c.id), let track = p.track(p.clips[i].trackID),

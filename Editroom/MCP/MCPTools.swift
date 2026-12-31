@@ -910,6 +910,8 @@ enum MCPTools {
                               "low_cut": e.cutRumble] as [String: Any]
         }
         if let b = c.blend { d["blend"] = ["on": b.on, "mode": b.mode.key, "opacity": round3(b.opacity)] as [String: Any] }
+        if let list=c.studioPasses { d["picture_effects"]=list.map { ["key":$0.key,"name":$0.entry?.title ?? $0.key,"strength":$0.amount,"enabled":$0.on] as [String:Any] } }
+        if let ink=c.text.studioInk { d["lettering"]=ink }
         if let g = c.grain { d["grain"] = ["on": g.on, "amount": round3(g.amount), "size": round3(g.size), "roughness": round3(g.roughness), "chroma": round3(g.colour)] as [String: Any] }
         if let k = c.greenScreen {
             d["green_screen"] = ["on": k.on, "screen": k.blue ? "blue" : "green", "threshold": round3(k.threshold), "feather": round3(k.feather)] as [String: Any]

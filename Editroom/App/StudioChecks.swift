@@ -181,8 +181,60 @@ import CoreMedia
             expect(read == cues && ids.count == 3 && StudioSRT.lanes(read).count == 2, "SRT")
             expect(subtitled.clips.filter { !ids.contains($0.id) } == pair.clips, "SRT independent tracks")
             let persisted = try JSONDecoder().decode([TransitionKind].self, from: JSONEncoder().encode(TransitionKind.allCases))
-            expect(persisted == TransitionKind.allCases && persisted.count == 502, "save/load each effect")
+            expect(persisted == TransitionKind.allCases && persisted.count == 514, "save/load each effect")
             print("Transforms · overlapping bilingual SRT · catalogue serialization OK")
+            // Presets share stable keys with the Windows preview.
+            expect(StudioPictureFX.index.count == 98 && StudioInk.index.count == 80 &&
+                   BuiltInLook.all.count == 48 && StudioSticker.all.count == 54 &&
+                   StudioClipAnimation.Kind.allCases.count == 28 && StudioLoop.keys.count == 12 &&
+                   StudioEQ.all.count == 18, "studio catalogue sizes")
+            for bin in StudioBin.allCases {
+                expect(Set(bin.cards.map(\.code)).count == bin.cards.count, "unique preset keys")
+            }
+            for ink in StudioInk.all {
+                var style = TextStyle()
+                style.string = "时间线"
+                let initial = style
+                ink.paint(&style)
+                style.removeStudioInk()
+                expect(style == initial, "restore title after \(ink.title)")
+                var caption = CaptionStyle()
+                ink.paint(&caption)
+                caption.removeStudioInk()
+                expect(caption == CaptionStyle(), "restore caption after \(ink.title)")
+            }
+            var decorated = Clip(trackID: first.id, kind: .solid, start: 0, duration: 2)
+            decorated.studioPasses = [StudioPass(key: "snow", amount: 90, fromAmount: 10),
+                                      StudioPass(key: "cinema", amount: 72)]
+            decorated.studioLoop = StudioLoop(key: "悬浮", period: 1.35)
+            let restored = try JSONDecoder().decode(Clip.self, from: JSONEncoder().encode(decorated))
+            expect(decorated == restored && near(restored.studioPasses![0].value(0.5), 0.5),
+                   "round-trip ordered passes, interpolated strength and loop")
+            print("Preset catalogues · title and caption restoration · picture stack OK")
+            // Auditioning presets must never enter history or change the timeline, even before a frame arrives.
+            let review = EditorModel(slot: "viewerReview", background: true)
+            var shots = Project()
+            let leftShot = Clip(trackID: shots.videoTracks[0].id, kind: .solid, start: 0, duration: 2)
+            let rightShot = Clip(trackID: leftShot.trackID, kind: .solid, start: 2, duration: 1)
+            shots.clips = [leftShot, rightShot]
+            review.mutate { $0 = shots }
+            let unedited = review.project
+            review.selection = [leftShot.id]
+            review.previewPreset(.stickers, card: StudioBin.stickers.cards[0], value: 100)
+            expect(review.studioViewer.source == .preset(.stickers), "sticker viewer")
+            review.previewTransition(.dissolve, into: rightShot, seconds: 4)
+            expect(review.studioViewer.source == .transition, "replace preview with a transition")
+            expect(review.project == unedited && review.playhead == 0 && review.selection == [leftShot.id],
+                   "preview preserves shots, playhead and selection")
+            review.seek(to: 1)
+            expect(review.studioViewer.frame == nil, "seek ends review")
+            review.previewPreset(.effects, card: StudioBin.effects.cards[0], value: 80)
+            review.studioUse(.stickers, code: StudioBin.stickers.cards[0].code, value: 100)
+            expect(review.studioViewer.frame == nil && review.project.clips.count == 3, "one committed sticker")
+            review.undo()
+            expect(review.project == unedited, "single undo restores pre-preview edit")
+            print("Viewer preview · cancel on seek · single undo OK")
+
             // Restoring an original soundtrack must preserve audio already in sync.
             var edit = Project()
             let media = MediaAsset(path: "fixture.mov", name: "fixture.mov", kind: .video,

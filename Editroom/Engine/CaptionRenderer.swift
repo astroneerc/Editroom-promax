@@ -134,6 +134,8 @@ enum CaptionRenderer {
         para.lineBreakMode = .byWordWrapping
         let tracking = (style.tracking ?? 0) != 0 ? style.tracking : nil
         // A little wider than a plain space: an outline eats into the gap.
+        let ink = style.studioInk.flatMap { StudioInk.index[$0] }
+        let edge = (ink?.weight ?? 11) * 2
         let gap = pt * 0.06
         let base = font(pt)
         func text(fill: Bool) -> NSAttributedString {
@@ -147,13 +149,13 @@ enum CaptionRenderer {
                 var attrs: [NSAttributedString.Key: Any] = [.font: base]
                 if layer.shown.map({ i >= $0 }) ?? false {
                     attrs[.foregroundColor] = NSColor.clear
-                    if !fill { attrs[.strokeColor] = NSColor.clear; attrs[.strokeWidth] = 22.0 }
+                    if !fill { attrs[.strokeColor] = NSColor.clear; attrs[.strokeWidth] = edge }
                 } else if fill {
                     attrs[.foregroundColor] = ns(i == layer.lit ? style.highlightColor : style.textColor)
                 } else {
                     attrs[.foregroundColor] = ns(style.outlineColor)
                     attrs[.strokeColor] = ns(style.outlineColor)
-                    attrs[.strokeWidth] = 22.0
+                    attrs[.strokeWidth] = edge
                 }
                 s.append(NSAttributedString(string: w, attributes: attrs))
             }
@@ -187,7 +189,7 @@ enum CaptionRenderer {
         let shadow = style.showsShadow ? style.shadow : nil
         let reach = shadow.map { CGFloat($0.blur * 1.5 + $0.distance) * k } ?? 0
         // Room for the outline and the shadow.
-        let pad = ceil(pt * 0.3 + reach)
+        let pad = ceil(pt * (ink == nil ? 0.3 : 0.4) + reach)
         let tw = ceil(bounds.width) + 1, th = ceil(bounds.height)
         guard let ctx = context(Int(tw + pad * 2), Int(th + pad * 2)) else { return nil }
         ctx.setLineJoin(.round)
@@ -201,8 +203,12 @@ enum CaptionRenderer {
                           color: CGColor(srgbRed: s.r, green: s.g, blue: s.b, alpha: CGFloat(shadow.opacity)))
             ctx.beginTransparencyLayer(auxiliaryInfo: nil)
         }
+        StudioLettering.underlay(ink,ctx,rect:r,pt:pt,text:fill,options:opts,outline:style.outline ? edge*pt/200 : 0)
         if style.outline { text(fill: false).draw(with: r, options: opts) }
         fill.draw(with: r, options: opts)
+        if layer.lit == nil {
+            StudioLettering.gradient(ink,ctx,rect:r,pt:pt,text:fill,options:opts,top:style.textColor)
+        }
         if shadow != nil { ctx.endTransparencyLayer() }
         NSGraphicsContext.restoreGraphicsState()
         guard let cg = ctx.makeImage() else { return nil }

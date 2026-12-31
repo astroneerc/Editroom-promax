@@ -128,6 +128,11 @@ struct StudioTransitionPanel: View {
                 controls(compact: g.size.height < 320)
             }
         }
+        .onChange(of: length) { _, newLength in
+            if model.studioViewer.source == .transition {
+                model.previewTransition(pick, into: targets.first, seconds: newLength)
+            }
+        }
         .onChange(of: model.selection) { _, _ in placement = nil; message = "" }
         .onChange(of: model.studioSeamID) { _, _ in placement = nil; message = "" }
         .task {
@@ -222,8 +227,8 @@ struct StudioTransitionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .id(filter + "|" + query)
-        .onChange(of: filter) { _, _ in hover = nil }
-        .onChange(of: query) { _, _ in hover = nil }
+        .onChange(of: filter) { _, _ in hover = nil; model.studioViewer.clear() }
+        .onChange(of: query) { _, _ in hover = nil; model.studioViewer.clear() }
     }
 
     private func tile(_ kind: TransitionKind) -> some View {
@@ -237,6 +242,7 @@ struct StudioTransitionPanel: View {
                 pick = kind
                 animatePick = true
                 message = ""
+                model.previewTransition(kind, into: targets.first, seconds: length)
             } label: {
                 StudioTransitionThumb(kind: kind, playing: playing, seconds: length)
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -256,7 +262,7 @@ struct StudioTransitionPanel: View {
             .buttonStyle(.plain)
             .accessibilityLabel(kind.label)
             .accessibilityAddTraits(selected ? .isSelected : [])
-            .help("\(kind.category) · \(kind.label)    拖至两个镜头的接缝，或点选后应用")
+            .help("\(kind.category) · \(kind.label)    单击在主画面预览，点击应用或拖至接缝")
             .onDrag {
                 let item = NSItemProvider()
                 let payloads = [
@@ -421,6 +427,7 @@ struct StudioTransitionPanel: View {
     }
 
     private func commit(_ op: Request) {
+        model.studioViewer.clear()
         let p = model.project
         var effects: [UUID: Transition] = [:]
         var changed = Set<UUID>()
@@ -517,7 +524,7 @@ private struct StudioTransitionThumb: View {
 
 /// One off-main renderer shared by all tiles. Only the hovered or selected tile animates.
 /// Frames are bounded to prevent a scroll through the catalogue from retaining every effect.
-private actor StudioThumbRenderer {
+actor StudioThumbRenderer {
     static let shared = StudioThumbRenderer()
     private let cache = NSCache<NSString, CGImage>()
     private let ci = CIContext(options: [.cacheIntermediates: false])
@@ -539,11 +546,12 @@ private actor StudioThumbRenderer {
 
     /// Two tiny original landscapes, ink mountains at sunset and a moonlit lighthouse.
     /// Placing their horizons and light sources apart makes the direction of a wipe easy to see.
-    private static func landscape(dusk: Bool) -> CIImage {
+    static func landscape(dusk: Bool, scale: Int = 1) -> CIImage {
         let space = CGColorSpace(name: CGColorSpace.sRGB)!
-        guard let g = CGContext(data: nil, width: 240, height: 135, bitsPerComponent: 8,
+        guard let g = CGContext(data: nil, width: 240 * scale, height: 135 * scale, bitsPerComponent: 8,
                                 bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return .empty() }
+        g.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
         func color(_ hex: Int, _ alpha: CGFloat = 1) -> CGColor {
             CGColor(srgbRed: CGFloat((hex >> 16) & 255) / 255, green: CGFloat((hex >> 8) & 255) / 255,
                     blue: CGFloat(hex & 255) / 255, alpha: alpha)

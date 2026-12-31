@@ -52,6 +52,7 @@ struct SavedDocument: Codable {
 final class EditorModel: ObservableObject {
     @Published private(set) var project = Project() {
         didSet {
+            studioViewer.clear()
             lastEdit = Date()
             // A track locked (by its lock, undo or an AI app): its clips are let go of, so nothing on it can be changed
             // from the inspector either. Clips on locked tracks can't be picked in the first place.
@@ -64,9 +65,12 @@ final class EditorModel: ObservableObject {
             }
         }
     }
-    @Published var studioSeamID: UUID?
+    @Published var studioSeamID: UUID? {
+        didSet { if studioSeamID != oldValue { studioViewer.clear() } }
+    }
     @Published var selection: Set<UUID> = [] {
         didSet {
+            if selection != oldValue { studioViewer.clear() }
             if !selection.isEmpty, studioSeamID != nil { studioSeamID = nil }
             if !selection.isEmpty, !captionSelection.isEmpty || captionsFocused { captionSelection = []; captionsFocused = false }
             // Clips picked on the timeline (a click, ⌘A, a drop): Media lets go of its picks, so Delete is for the clips.
@@ -77,9 +81,14 @@ final class EditorModel: ObservableObject {
     }
 
     /// Captions picked on the caption track (by `CaptionBlock.id`); picking clips clears them.
-    @Published var captionSelection: Set<String> = [] { didSet { if !captionSelection.isEmpty, studioSeamID != nil { studioSeamID = nil } } }
+    @Published var captionSelection: Set<String> = [] {
+        didSet {
+            if captionSelection != oldValue { studioViewer.clear() }
+            if !captionSelection.isEmpty, studioSeamID != nil { studioSeamID = nil }
+        }
+    }
     /// The caption track's header was clicked: the inspector shows the caption style.
-    @Published var captionsFocused = false
+    @Published var captionsFocused = false { didSet { if captionsFocused != oldValue { studioViewer.clear() } } }
     /// A caption to retype: the inspector puts its text field on it.
     @Published var captionEditRequest: String?
     /// Bumped as transcripts become ready, so captions waiting for one appear.
@@ -176,7 +185,7 @@ final class EditorModel: ObservableObject {
     }
     @Published private(set) var fileURL: URL?
     @Published private(set) var isDirty = false
-    @Published var showExport = false
+    @Published var showExport = false { didSet { if showExport { studioViewer.clear() } } }
     @Published var showAgents = false
     /// Playback starts over from the beginning when it reaches the end.
     @Published var loop = UserDefaults.standard.bool(forKey: "loopPlayback") {
@@ -192,6 +201,7 @@ final class EditorModel: ObservableObject {
     let media = MediaStore()
     let meters = MeterState()
     let sourcePreview = SourcePreviewState()
+    let studioViewer = StudioViewerPreview()
     let engine = PlaybackEngine()
     let exports = ExportQueue()
 
@@ -951,6 +961,7 @@ final class EditorModel: ObservableObject {
 
     /// Sent behind another tab: playback stops and the player lets go of its frames and sound.
     func suspend() {
+        studioViewer.clear()
         guard !isBackground else { return }
         if isPlaying { pause() }
         commitLive()
@@ -1336,6 +1347,7 @@ final class EditorModel: ObservableObject {
     static let playFromSkimmerKey = "playFromSkimmer"
 
     func play() {
+        studioViewer.clear()
         sourcePreview.clear()
         if let s = skimTime {
             if UserDefaults.standard.object(forKey: Self.playFromSkimmerKey) as? Bool ?? true {
@@ -1394,6 +1406,7 @@ final class EditorModel: ObservableObject {
     }
 
     func seek(to time: Double) {
+        studioViewer.clear()
         sourcePreview.clear()
         skimTime = nil
         settleWork?.cancel()
@@ -1411,6 +1424,7 @@ final class EditorModel: ObservableObject {
     /// Only moving drags use the proxy. A click and the end of a drag go directly
     /// to the exact player frame without first presenting a different picture.
     func scrub(to time: Double) {
+        studioViewer.clear()
         sourcePreview.clear()
         skimTime = nil
         if isPlaying {
@@ -2743,12 +2757,14 @@ final class EditorModel: ObservableObject {
                 } else if let s = picture {
                     c.animationIn = s.animationIn
                     c.animationOut = s.animationOut
+                    c.studioLoop = s.studioLoop
                     c.fadeIn = min(s.fadeIn, c.duration); c.fadeOut = min(s.fadeOut, c.duration)
                     c.fadeInCurve = s.fadeInCurve; c.fadeOutCurve = s.fadeOutCurve
                     if c.isTransformable, s.isTransformable {
                         c.transform = s.transform
                         c.mask = s.mask
                         c.grain = s.grain
+                        c.studioPasses = s.studioPasses
                         c.blend = s.blend
                     }
                     let footage = c.kind == .video || c.kind == .image
@@ -2770,14 +2786,14 @@ final class EditorModel: ObservableObject {
             selection.contains(c.id) && (c.transform.map { !$0.isIdentity } ?? false || c.fadeIn > 0 || c.fadeOut > 0
                 || c.gainDB != 0 || c.grade.map { !$0.isNeutral } ?? false || c.hueSaturation.map { !$0.isNeutral } ?? false
                 || c.levels.map { !$0.isNeutral } ?? false || c.mask.map { $0 != ClipMask() } ?? false
-                || c.greenScreen.map { $0 != ChromaKey() } ?? false || c.grain.map { $0 != FilmGrain() } ?? false || c.blend.map { $0 != ClipBlend() } ?? false || c.voiceIsolation.map { $0 != VoiceIsolation(on: $0.on) } ?? false
+                || c.studioPasses != nil || c.greenScreen.map { $0 != ChromaKey() } ?? false || c.grain.map { $0 != FilmGrain() } ?? false || c.blend.map { $0 != ClipBlend() } ?? false || c.voiceIsolation.map { $0 != VoiceIsolation(on: $0.on) } ?? false
                 || c.eq.map { $0 != Equalizer() } ?? false)
         }
     }
     var canRemoveEffects: Bool {
         project.clips.contains { c in
             selection.contains(c.id) && (c.grade != nil || c.hueSaturation != nil || c.levels != nil || c.mask != nil
-                || c.greenScreen != nil || c.grain != nil || c.blend != nil || c.dropShadow != nil || c.voiceIsolation != nil || c.eq != nil)
+                || c.studioPasses != nil || c.greenScreen != nil || c.grain != nil || c.blend != nil || c.dropShadow != nil || c.voiceIsolation != nil || c.eq != nil)
         }
     }
 
@@ -2796,6 +2812,7 @@ final class EditorModel: ObservableObject {
                 if c.mask != nil { c.mask = ClipMask() }
                 if c.greenScreen != nil { c.greenScreen = ChromaKey() }
                 if c.grain != nil { c.grain = FilmGrain() }
+                c.studioPasses = c.studioPasses?.map { StudioPass(key:$0.key) }
                 if c.blend != nil { c.blend = ClipBlend() }
                 if c.voiceIsolation != nil { c.voiceIsolation = VoiceIsolation() }
                 if c.eq != nil { c.eq = Equalizer() }
@@ -2814,6 +2831,7 @@ final class EditorModel: ObservableObject {
                 p.clips[i].mask = nil
                 p.clips[i].greenScreen = nil
                 p.clips[i].grain = nil
+                p.clips[i].studioPasses = nil
                 p.clips[i].blend = nil
                 p.clips[i].dropShadow = nil
                 p.clips[i].voiceIsolation = nil

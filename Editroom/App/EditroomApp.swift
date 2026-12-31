@@ -297,6 +297,11 @@ struct EditroomApp: App {
                 Button("导入 SRT 字幕…") { model.studioImportSubtitles() }
                 Button("导出 SRT 字幕…") { model.studioExportSubtitles() }
                 Divider()
+                Menu("创作素材") {
+                    ForEach(StudioBin.allCases.filter { $0 != .loop },id:\.self) { bin in
+                        Button(bin.rawValue) { NotificationCenter.default.post(name:.init("StudioShowPresets"),object:bin) }
+                    }
+                }
                 Button("片段动画") { NotificationCenter.default.post(name: .init("StudioShowAnimations"), object: nil) }
                 Button("转场库") { NotificationCenter.default.post(name: .init("StudioShowTransitions"), object: nil) }
                 Button("替换素材…") { model.studioReplaceSelected() }.disabled(!model.canStudioReplaceSelected)

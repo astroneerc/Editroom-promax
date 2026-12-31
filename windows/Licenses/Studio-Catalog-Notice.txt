@@ -1,0 +1,1 @@
+Names and times adapted from pyJianYingDraft by GuanYixuan, Apache 2.0. https://github.com/GuanYixuan/pyJianYingDraft/blob/main/pyJianYingDraft/metadata/transition_meta.py . Grouping, renderers, motion and visual designs are independent implementations.

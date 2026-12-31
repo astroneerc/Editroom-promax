@@ -19,6 +19,11 @@ enum StudioTransitions {
         guard progress < 1 else { return z }
         let entry = kind.details
         switch entry.engine {
+        case "Atmosphere":
+            let keys = ["snow","sakura","leak","gold","prism","glitch","waves","dust","bubble","confetti","hearts","trail"]
+            let ease = progress*progress*(3-2*progress)
+            let blend = a.applyingFilter("CIDissolveTransition",parameters:["inputTargetImage":z,"inputTime":ease]).cropped(to:b)
+            return StudioPictureFX.render(keys[entry.index],blend,amount:4*ease*(1-ease),time:progress*1.4)
         case "Motion": return StudioMotionFX.render(entry.index, a, z, progress, b)
         case "Light": return StudioLightFX.render(entry.index, a, z, progress, b)
         case "Graphic": return StudioGraphicFX.render(entry.index, a, z, progress, b)

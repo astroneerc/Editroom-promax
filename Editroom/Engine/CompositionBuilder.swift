@@ -130,7 +130,8 @@ enum CompositionBuilder {
     /// each track's sound itself (AudioStream), at once.
     static func build(project: Project, media: MediaStore, renderSize: CGSize,
                       includeVideo: Bool = true, includeAudio: Bool = true, reframe: CGPoint? = nil,
-                      keepAllTracks: Bool = false, upscale: Bool = false) -> BuiltTimeline? {
+                      keepAllTracks: Bool = false, upscale: Bool = false,
+                      previewStills: [UUID: CGImage]? = nil) -> BuiltTimeline? {
         // The sequence is laid out on `canvas`, then `offset` picks the output's window from it.
         var canvas = renderSize
         var offset = CGPoint.zero
@@ -267,7 +268,7 @@ enum CompositionBuilder {
                                                   scrub: rt.sourceColor.isStandard ? ScrubSource(asset: id, clock: clock) : nil,
                                                   fillsCanvas: fills))
                     case .image:
-                        guard let cg = media.still(clip.assetID) else { continue }
+                        guard let cg = clip.assetID.flatMap({ previewStills?[$0] }) ?? media.still(clip.assetID) else { continue }
                         let img = CIImage(cgImage: cg)
                         let e = img.extent
                         let s = min(frame.width / e.width, frame.height / e.height)
@@ -494,6 +495,11 @@ enum CompositionBuilder {
         vc.instructions = Self.buildInstructions(range: range, layers: layers, requiredTracks: requiredTracks,
                                                  canvas: canvas, offset: offset, captions: captions,
                                                  upscale: upscale && !hdr, hdr: hdr, fallback: fullInstruction)
+
+        // An audition uses a separate video reader. Keep the paused player's source-frame cache intact.
+        if previewStills != nil {
+            for case let instruction as TimelineInstruction in vc.instructions { instruction.cachePictures = false }
+        }
 
         var mix: AVMutableAudioMix?
         if !mixParams.isEmpty {
@@ -751,7 +757,8 @@ enum TextRenderer {
         let shadow = style.showsShadow ? style.shadow : nil
         let outlineW = CGFloat(outline?.width ?? 0) * k
         let shadowReach = shadow.map { CGFloat($0.blur * 1.5 + $0.distance) * k } ?? 0
-        let pad = ceil(pt * 0.25 + outlineW + shadowReach)
+        let ink = style.studioInk.flatMap { StudioInk.index[$0] }
+        let pad = ceil(pt * (ink == nil ? 0.25 : 0.4) + outlineW + shadowReach)
         let tw = ceil(bounds.width), th = ceil(bounds.height)
         let w = Int(tw + pad * 2), h = Int(th + pad * 2)
         guard w > 0, h > 0, w < 16384, h < 16384,
@@ -769,6 +776,7 @@ enum TextRenderer {
                           color: CGColor(srgbRed: s.r, green: s.g, blue: s.b, alpha: CGFloat(shadow.opacity)))
             ctx.beginTransparencyLayer(auxiliaryInfo: nil)
         }
+        StudioLettering.underlay(ink,ctx,rect:r,pt:pt,text:attr,options:opts,outline:outlineW)
         if let outline, outlineW > 0 {
             // A stroke centred on the letters' edge, drawn under them: what shows outside is half its width.
             let o = outline.color
@@ -780,6 +788,7 @@ enum TextRenderer {
             stroke.draw(with: r, options: opts)
         }
         attr.draw(with: r, options: opts)
+        StudioLettering.gradient(ink,ctx,rect:r,pt:pt,text:attr,options:opts,top:style.color)
         if shadow != nil { ctx.endTransparencyLayer() }
         NSGraphicsContext.restoreGraphicsState()
         guard let cg = ctx.makeImage() else { return nil }

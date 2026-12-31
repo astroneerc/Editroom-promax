@@ -58,6 +58,8 @@ enum ClipKind: String, Codable {
 
 struct TextStyle: Codable, Hashable {
     var string = "Text"
+    var studioInk: String?
+    var studioBase: Data?
     /// Font family; empty means the system font. New titles start in Helvetica (older ones keep what they had).
     var fontName = "Helvetica"
     var bold = true
@@ -190,6 +192,8 @@ struct Clip: Identifiable, Codable, Hashable {
     // Clip-local actions have no effect on adjacent clips or their media handles.
     var animationIn: StudioClipAnimation?
     var animationOut: StudioClipAnimation?
+    var studioLoop: StudioLoop?
+    var studioPasses: [StudioPass]?
     var studioHidden: Bool?
     var studioMuted: Bool?
     var studioGroup: UUID?

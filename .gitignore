@@ -38,3 +38,11 @@ secrets*
 *.webm
 *.aiff
 *.cache
+node_modules/
+__pycache__/
+*.pyc
+windows/studio.html
+windows/studio.res
+windows/*.exe
+!Examples/Mountains.roomstudio
+!Examples/Mountains.mp4

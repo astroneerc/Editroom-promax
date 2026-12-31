@@ -48,6 +48,7 @@ struct RenderLayer {
     let source: Source
     let clipID: UUID
     let animatedClip: Clip?
+    let studioPasses: [StudioPass]?
     /// Baked colour cube for this clip's grade, if it has one.
     let cube: Data?
     /// How the source file's picture is encoded; HDR and Log are converted to Rec.709 first.
@@ -77,7 +78,8 @@ struct RenderLayer {
         self.fillsCanvas = fillsCanvas
         self.hasAlpha = hasAlpha
         clipID = clip.id
-        if clip.animationIn != nil || clip.animationOut != nil {
+        studioPasses = clip.isTransformable ? clip.studioPasses : nil
+        if clip.animationIn != nil || clip.animationOut != nil || clip.studioLoop != nil {
             var visible = clip
             visible.start -= plan.leadIn
             visible.duration += plan.leadIn + plan.tailOut
@@ -157,6 +159,7 @@ final class TimelineInstruction: NSObject, AVVideoCompositionInstructionProtocol
     let timeRange: CMTimeRange
     let enablePostProcessing = false
     let containsTweening = true
+    var cachePictures = true
     let requiredSourceTrackIDs: [NSValue]?
     let passthroughTrackID = kCMPersistentTrackID_Invalid
     /// Bottom-most first.
@@ -304,7 +307,11 @@ class TimelineCompositor: NSObject, AVVideoCompositing {
         // HDR: the frame's values as they are; what they mean (HLG or Rec.709) is said per layer below.
         let raw: [CIImageOption: Any]? = instruction.hdr ? [.colorSpace: NSNull()] : nil
         var pictures: [UUID: CIImage] = [:]
-        defer { lastLock.lock(); last = (t, pictures); lastLock.unlock() }
+        defer {
+            if instruction.cachePictures {
+                lastLock.lock(); last = (t, pictures); lastLock.unlock()
+            }
+        }
         return compose(instruction, at: t, output: request.renderContext.size) { _, layer in
             let buffer: CVPixelBuffer?
             switch layer.source {
@@ -398,6 +405,9 @@ class TimelineCompositor: NSObject, AVVideoCompositing {
                 // HDR: a solid's colour is SDR (sRGB), at standard white at most.
                 let c = instruction.hdr ? CIColor(red: color.red, green: color.green, blue: color.blue, alpha: color.alpha, colorSpace: sRGB) ?? color : color
                 image = CIImage(color: c).cropped(to: frame)
+            }
+            if let passes = layer.studioPasses {
+                image = StudioPictureFX.stack(passes, image, seconds: t-layer.fadeStart, duration: layer.fadeEnd-layer.fadeStart)
             }
             let baseContent = image.extent
             // Green screen, then the mask, on the clip's own picture (before Transform, so the mask goes with it).

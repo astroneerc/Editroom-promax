@@ -249,6 +249,46 @@ struct PreviewView: View {
                             model.commitLive()
                         }
                 )
+                .overlay { StudioViewerOverlay(preview: model.studioViewer) }
+    }
+}
+
+private struct StudioViewerOverlay: View {
+    @ObservedObject var preview: StudioViewerPreview
+
+    var body: some View {
+        if let frame = preview.frame {
+            ZStack(alignment: .topLeading) {
+                if let image = frame.image {
+                    Image(decorative: image, scale: 1).resizable()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    Color.black.opacity(0.22)
+                        .overlay {
+                            if frame.failed {
+                                Text("无法预览，请检查素材是否在线").font(.system(size: 13))
+                                    .padding(10).background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 8))
+                            } else { ProgressView().controlSize(.small) }
+                        }
+                }
+                HStack(spacing: 7) {
+                    Image(systemName: "eye.fill").font(.system(size: 11))
+                    Text(frame.label).font(.system(size: 11.5, weight: .medium)).lineLimit(1)
+                    Button { preview.clear() } label: {
+                        Image(systemName: "xmark").font(.system(size: 10, weight: .bold))
+                            .frame(width: 24, height: 26).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).help("退出预览 (Esc)").accessibilityLabel("退出预览")
+                }
+                .padding(.leading, 9).padding(.trailing, 2)
+                .background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 7))
+                .padding(10)
+            }
+            .foregroundStyle(.white)
+            .contentShape(Rectangle())
+            .onTapGesture { preview.clear() }
+            .clipped()
+        }
     }
 }
 

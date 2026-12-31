@@ -37,6 +37,8 @@ struct CaptionStyle: Codable, Hashable {
     var x: Double?
     /// Words appear as they're said, the caption filling in.
     var reveal: Bool?
+    var studioInk: String?
+    var studioBase: Data?
 
     static let sizeRange = 28.0...400.0
     static let trackingRange = -50.0...100.0
@@ -69,6 +71,8 @@ struct CaptionStyle: Codable, Hashable {
         align = try c.decodeIfPresent(CaptionAlign.self, forKey: .align)
         x = try c.decodeIfPresent(Double.self, forKey: .x)
         reveal = try c.decodeIfPresent(Bool.self, forKey: .reveal)
+        studioInk = try c.decodeIfPresent(String.self, forKey: .studioInk)
+        studioBase = try c.decodeIfPresent(Data.self, forKey: .studioBase)
     }
 }
 

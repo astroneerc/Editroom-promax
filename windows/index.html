@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src blob:; worker-src blob:; connect-src blob:; object-src 'none'; base-uri 'none'"><title>Editroom Studio</title><style>/*STYLES*/</style></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs><!--ICONS--></defs></svg>
+<header>
+<div class="brand"><img width="29" height="29" src="LOGO_URI"><b>Editroom <span>Studio</span></b></div>
+<button data-act="new" data-icon="plus">新建</button><button data-act="open" data-icon="folder-open" title="打开工程 Ctrl+O">打开</button>
+<div class="title"><input id="project" value="未命名工程" aria-label="工程名称" maxlength="66"><span id="dirty"></span></div>
+<button data-act="save" data-icon="floppy-disk" title="保存工程副本 Ctrl+S">保存工程</button>
+<button class="primary" data-act="export" data-icon="export">导出视频</button>
+</header>
+<main>
+<section id="shelf"><nav id="nav"></nav><div id="library"></div></section>
+<section id="monitor">
+<div class="bar"><span>预览</span><span class="spacer"></span><span id="frameInfo" class="dim mono"></span>
+<button data-act="full" data-icon="arrows-out" title="全屏预览"></button></div>
+<div id="stage"><canvas id="screen" width="1280" height="720"></canvas><div id="empty"><div class="film"></div><strong>从一段素材开始</strong><p>拖入视频、照片、音频或 SRT 字幕</p><button data-act="import" data-icon="plus" class="primary">导入素材</button><button data-act="demo">试剪示例</button></div></div>
+<div class="transport"><span id="clock" class="mono"></span><div>
+<button data-act="prev" data-icon="skip-back" title="上一帧 ←"></button><button data-act="play" title="播放 / 暂停 空格"></button><button data-act="next" data-icon="skip-forward" title="下一帧 →"></button></div><span id="end" class="mono dim"></span></div>
+</section>
+<section id="properties"><div class="bar"><span id="propName">工程设置</span><span class="spacer"></span><button title="工程设置" data-act="settings" data-icon="gear"></button></div><div id="inspector"></div></section>
+</main>
+<div id="resize"></div>
+<section id="timeline">
+<div class="bar tools">
+<button data-act="undo" data-icon="arrow-counter-clockwise" title="撤销 Ctrl+Z"></button><button data-act="redo" data-icon="arrow-clockwise" title="重做 Ctrl+Shift+Z"></button><i></i>
+<button data-act="split" data-icon="scissors" title="分割 Ctrl+B">分割</button>
+<button data-act="duplicate" data-icon="copy" title="复制到空闲轨道 Ctrl+D"></button>
+<button data-act="delete" data-icon="trash" title="删除 Delete"></button>
+<i></i><button data-act="text" data-icon="text-t">加文字</button>
+<button data-act="addV" data-icon="film-strip" title="添加视频轨">轨道</button>
+<button data-act="addA" data-icon="waveform" title="添加音频轨">音轨</button>
+<span class="spacer"></span><button data-act="fit" data-icon="frame-corners" title="时间线适应窗口"></button><span>−</span><input type="range" id="zoom" min="1" max="220" value="68" step="0.5" aria-label="缩放时间线"><span>+</span>
+</div>
+<div id="scroll"><div id="lanes"></div></div>
+</section>
+<footer><span id="note">本地编辑</span><span class="spacer"></span><span id="stats"></span></footer>
+<input type="file" id="files" accept="video/*,audio/*,image/*,.srt" multiple hidden>
+<input type="file" id="load" accept=".roomstudio,.room,.json" hidden>
+<dialog id="output"><h2>导出视频</h2><p id="exportSummary"></p>
+<label>文件格式<select id="type"><option value="auto">优先 MP4 · 自动选择可用编码</option><option value="mp4">MP4 · H.264</option><option value="webm">WebM · VP9 / VP8</option></select></label>
+<label>输出尺寸<select id="size"><option value="0">工程原尺寸</option><option value="1080">1080p</option><option value="720">720p</option><option value="360">360p · 快速校对</option></select></label>
+<label><span>包含音频</span><input type="checkbox" id="includeAudio" checked></label>
+<progress max="1" value="0" id="progress"></progress><p id="exportInfo">文件将保存在下载目录或系统选择的位置。</p>
+<div class="buttons"><button data-act="cancel">关闭</button><button data-act="render" class="primary" data-icon="export">开始导出</button></div></dialog>
+<dialog id="message"><h2 id="heading"></h2><p id="explain"></p><div class="buttons"><button data-act="dismiss" id="back">取消</button><button id="accept" class="primary">确定</button></div></dialog>
+<div id="toast" role="status"></div>
+<!--APP--></body></html>
