@@ -2,11 +2,23 @@
 
 # Editroom promax
 
-**一款面向 Apple 芯片 Mac 的开源多轨视频剪辑器。** Editroom promax 基于 [Editroom 1.3.12](https://github.com/robbietilton/Editroom/tree/v1.3.12) 开发，对照剪映的剪辑流程，逐项复刻常用功能。
+**开源多轨视频剪辑器，已开放 Mac 版源码，Windows 预览版正在准备发布。** Editroom promax 基于 [Editroom 1.3.12](https://github.com/robbietilton/Editroom/tree/v1.3.12) 开发，对照剪映的剪辑流程，持续改进常用功能。
 
 [下载源码 ZIP](https://github.com/astroneerc/Editroom-promax/archive/refs/heads/main.zip) · [从源码运行](#从源码运行) · [反馈与建议](https://github.com/astroneerc/Editroom-promax/issues) · [English](README.en.md)
 
 > **特别感谢 Editroom 原作者 [Robbie Tilton](https://github.com/robbietilton) 和[所有贡献者](https://github.com/robbietilton/Editroom/graphs/contributors)。** 正是因为你们开源了 Editroom，promax 版才得以沿用原有的时间线、播放引擎和导出功能，继续打磨剪辑体验。
+
+## 版本进展
+
+**目前可以下载的是 Apple 芯片 Mac 的 1.3.12.7 源码。** 下表介绍下一版的变化。Mac 1.3.12.8 和首个 Windows 预览版尚未上传，发布包会列在 [Releases](https://github.com/astroneerc/Editroom-promax/releases)。
+
+| 准备发布的版本 | 更新内容 |
+| --- | --- |
+| Mac 1.3.12.8 · 构建 108 | 在「片段 → 创作素材」中叠加画面特效，调整顺序、生效区间与强度。套用花字后仍能直接改字，移除花字可还原原始样式。 |
+| Windows 0.1.0 预览版 | 提供 x64 和 ARM64 启动程序及离线 HTML 编辑器。支持导入素材、多轨裁剪、整轨设置字幕样式、保存工程、重新关联素材和导出 MP4 或 WebM。 |
+| 两个平台的预设 | 98 款画面特效、80 款花字、54 款贴纸、48 款滤镜、68 个片段动画和 18 个音频均衡预设。新增 12 个氛围叠化，转场库从 502 个扩展到 21 类共 514 个。 |
+
+Windows 桌面程序需要 WebView2。离线编辑器已在 Mac 的 Chromium 中验证带声音的视频导出，两个 EXE 仍待 Windows 真机测试。预览版需手动保存工程。跨平台试剪时请保留原素材并使用工程副本。两端的字体和渲染效果可能有差异，Windows 版尚未移植 Mac 版的自动转录、复杂变速、蒙版、HDR、插件及 AI 辅助剪辑。
 
 ## 开源说明
 
@@ -18,7 +30,7 @@ promax 版围绕这类剪辑需求，增加了多轨联动、片段编组、原�
 
 当前公开的是 **1.3.12.7（构建 107）** 的 Swift 源码、Xcode 工程、构建脚本和测试用例，暂未发布 DMG 安装包。手动剪辑和导出无需登录 AI 服务。
 
-## 主要功能
+## 当前 Mac 版的主要功能
 
 | 剪辑任务 | 操作与效果 |
 | --- | --- |
